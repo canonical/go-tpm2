@@ -1,0 +1,44 @@
+From 5cee3a76a8b9281debf70fa0c6a539a4413442e2 Mon Sep 17 00:00:00 2001
+From: Dimitrios Siganos <dimitris@siganos.org>
+Date: Mon, 30 Jun 2025 22:30:47 +0100
+Subject: [PATCH] Set the SO_REUSEADDR socket option of the listening socket
+
+This allows the server to be restarted quickly when the listening socket
+is in TIME_WAIT state, which happens often whilst debugging.
+
+Signed-off-by: Dimitrios Siganos <dimitris@siganos.org>
+---
+ TPMCmd/Simulator/src/TcpServer.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/TPMCmd/Simulator/src/TcpServer.c b/TPMCmd/Simulator/src/TcpServer.c
+index 254d841..d6fdc9d 100644
+--- a/TPMCmd/Simulator/src/TcpServer.c
++++ b/TPMCmd/Simulator/src/TcpServer.c
+@@ -38,6 +38,7 @@ static int CreateSocket(
+ {
+     struct sockaddr_in MyAddress;
+     int                res;
++    int                optval = 1;
+ //
+ // Initialize Winsock
+ #ifdef _MSC_VER
+@@ -76,6 +77,15 @@ static int CreateSocket(
+         printf("setsockopt returned 0x%x. Continuing anyway, but performance may be reduced.\n", result);
+     }
+ 
++    // Set the SO_REUSEADDR socket option to allow the socket to be reused and restarted quickly
++    // when the listening socket is in TIME_WAIT state, which happens often when debugging.
++    if(setsockopt(*ListenSocket, SOL_SOCKET, SO_REUSEADDR, (const char*)&optval, sizeof(optval)) < 0)
++    {
++        printf("setsockopt SO_REUSEADDR failed.  Error is 0x%x\n", WSAGetLastError());
++        closesocket(*ListenSocket);
++        return -1;
++    }
++
+     // bind the listening socket to the specified port
+     ZeroMemory(&MyAddress, sizeof(MyAddress));
+     MyAddress.sin_port   = htons((unsigned short)PortNumber);
+-- 
+2.53.0
+
