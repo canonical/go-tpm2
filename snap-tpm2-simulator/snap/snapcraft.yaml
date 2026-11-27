@@ -1,0 +1,77 @@
+name: tpm2-simulator
+title: TPM 2.0 Reference Simulator
+summary: TPM 2.0 Reference Simulator
+description: |
+  A TPM 2.0 simulator based on the official TCG reference implementation of
+  the TPM 2.0 specification (https://github.com/TrustedComputingGroup/TPM).
+
+  This snap is used for running the unit tests of go-tpm2
+  (https://github.com/canonical/go-tpm2) and its consumers. It is NOT a
+  secure TPM and must not be used to protect any real secret.
+
+  The upstream project is https://github.com/TrustedComputingGroup/TPM. This
+  snap recipe is hosted in the go-tpm2 repository (directory
+  snap-tpm2-simulator/) only for convenience, because go-tpm2 and its
+  consumers are its sole users; it is otherwise unrelated to go-tpm2. Report
+  packaging problems in the go-tpm2 issue tracker, and simulator bugs
+  upstream. In the future, we may want to collaborate with the upstream
+  maintainers and move the snap recipe into the upstream project itself.
+
+  The simulator is built from an unmodified upstream release plus one patch
+  in the patches/ directory of this recipe, which makes the simulator able to
+  restart right after it stopped, as the tests of its users need.
+version: 'V184'
+license: BSD-2-Clause
+contact: dmitrii.kuvaiskii@canonical.com
+issues: https://github.com/canonical/go-tpm2/issues
+source-code: https://github.com/canonical/go-tpm2/tree/master/snap-tpm2-simulator
+website: https://github.com/TrustedComputingGroup/TPM
+base: core26
+grade: stable
+confinement: strict
+
+platforms:
+  amd64:
+  arm64:
+
+apps:
+  tpm2-simulator:
+    command: usr/bin/tpm2-simulator
+    plugs:
+      - home
+      - network-bind
+
+parts:
+  tpm:
+    plugin: nil
+    source: https://github.com/TrustedComputingGroup/TPM.git
+    source-type: git
+    # V184
+    source-commit: bc29a21d44b01396223c152a4834e52318591770
+    build-packages:
+      - cmake
+      - gcc
+      - libssl-dev
+      - ninja-build
+      - patch
+    # The patches in the patches/ directory are downstream patches that are not
+    # in the upstream release yet. 0001 (SO_REUSEADDR) was reported upstream in
+    # https://github.com/TrustedComputingGroup/TPM/issues/17: once it is fixed
+    # in a release that this recipe uses, drop the patch, this override-pull
+    # and the "patch" build package.
+    override-pull: |
+      craftctl default
+      for p in "$CRAFT_PROJECT_DIR"/patches/*.patch; do
+        patch -p1 --forward < "$p"
+      done
+    override-build: |
+      cmake -G Ninja -S TPMCmd -B build --install-prefix "$CRAFT_PART_INSTALL/usr"
+      cmake --build build --parallel "$CRAFT_PARALLEL_BUILD_COUNT"
+      cmake --install build
+      # The upstream executable is called "Simulator".
+      mv "$CRAFT_PART_INSTALL/usr/bin/Simulator" "$CRAFT_PART_INSTALL/usr/bin/tpm2-simulator"
+    # The install tree also contains the static libraries, headers and CMake
+    # package files that upstream installs for other CMake builds. Only the
+    # simulator itself is needed at run time.
+    prime:
+      - usr/bin/tpm2-simulator
