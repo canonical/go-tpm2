@@ -419,7 +419,7 @@ func (a FIPS140_3_Indicator) String() string {
 	case FIPS140_3_NonApprovedSecurityService:
 		return "non-approved security service"
 	default:
-		return fmt.Sprintf("%#02x", a)
+		return fmt.Sprintf("%#02x", uint8(a))
 	}
 }
 
