@@ -39,11 +39,11 @@ func (e OperationError) Error() string {
 	case e == 0xfffffff1:
 		return "BIOS failure"
 	case e > 0 && e < 0x1000:
-		return fmt.Sprintf("TPM error: %#x", e)
+		return fmt.Sprintf("TPM error: %#x", uint32(e))
 	case e == 0:
 		return "success"
 	default:
-		return fmt.Sprintf("%#x", e)
+		return fmt.Sprintf("%#x", uint32(e))
 	}
 }
 
