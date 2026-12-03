@@ -88,3 +88,7 @@ func (*stringsSuite) TestFormatStringHashZeroPaddedX(c *C) {
 func (*stringsSuite) TestFormatStringDWithWidthAndPrecision(c *C) {
 	c.Check(FormatString(&mockState{flags: widthSet | precisionSet, width: 2, precision: 4}, 'd'), Equals, "%2.4d")
 }
+
+func (*stringsSuite) TestFIPS1403IndicatorStringUnknown(c *C) {
+	c.Check(FIPS140_3_Indicator(0xff).String(), Equals, "0xff")
+}

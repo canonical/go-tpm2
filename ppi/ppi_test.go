@@ -25,6 +25,14 @@ type ppiSuite struct{}
 
 var _ = Suite(&ppiSuite{})
 
+func (s *ppiSuite) TestOperationErrorTPM(c *C) {
+	c.Check(OperationError(1).Error(), Equals, "TPM error: 0x1")
+}
+
+func (s *ppiSuite) TestOperationErrorUnknown(c *C) {
+	c.Check(OperationError(0x1000).Error(), Equals, "0x1000")
+}
+
 func (s *ppiSuite) TestOperationIdClearPPRequiredOperationIdEnableTPM(c *C) {
 	c.Check(OperationEnableTPM.ClearPPRequiredOperationId(), Equals, OperationClearPPRequiredForEnableTPM)
 }
