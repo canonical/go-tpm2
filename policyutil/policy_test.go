@@ -137,7 +137,7 @@ func (s *policySuiteNoTPM) testAuthorizePolicy(c *C, data *testAuthorizePolicyDa
 	c.Assert(err, IsNil)
 	c.Check(digest, DeepEquals, data.expectedDigest)
 
-	err = policy.Authorize(bytes.NewReader(make([]byte, 33)), keySign, data.policyRef, key.(crypto.Signer), data.opts)
+	err = policy.Authorize(bytes.NewReader(make([]byte, 33)), keySign, data.policyRef, newLegacyECDSASigner(key.(*ecdsa.PrivateKey)), data.opts)
 	if err != nil {
 		return err
 	}
@@ -345,7 +345,7 @@ Q24QvsY89QC+L3a2SRfoRs+9jlcc13V7qOxbu2vnI0+Ql7VP4ePUfEQ0
 	c.Assert(err, IsNil)
 	c.Check(digestSHA1, DeepEquals, expectedDigestSHA1)
 
-	err = policy.Authorize(bytes.NewReader(make([]byte, 66)), keySign, []byte("foo"), key.(crypto.Signer), tpm2.HashAlgorithmSHA256)
+	err = policy.Authorize(bytes.NewReader(make([]byte, 66)), keySign, []byte("foo"), newLegacyECDSASigner(key.(*ecdsa.PrivateKey)), tpm2.HashAlgorithmSHA256)
 	c.Check(err, IsNil)
 
 	expectedSignatureSHA256 := &tpm2.Signature{
