@@ -840,7 +840,7 @@ func (s *muSuite) TestErrorFromCustomType(c *C) {
 	c.Check(err, ErrorMatches, "cannot unmarshal argument 0 whilst processing element of type uint32: unexpected EOF\n\n"+
 		"=== BEGIN STACK ===\n"+
 		"... \\[\\]uint32 index 2\n"+
-		"... mu_test.testCustom location foo.go:200, argument 1\n"+
+		"... mu_test.testCustom location /foo.go:200, argument 1\n"+
 		"... mu_test.testStructContainingCustom field X\n"+
 		"=== END STACK ===\n")
 	c.Assert(err, internal_testutil.ConvertibleTo, &Error{})
@@ -853,7 +853,7 @@ func (s *muSuite) TestErrorFromCustomType(c *C) {
 	t, i, f := e.Container(1)
 	c.Check(t, Equals, reflect.TypeOf(testCustom{}))
 	c.Check(i, Equals, 1)
-	c.Check(f.File, Equals, "foo.go")
+	c.Check(f.File, Equals, "/foo.go")
 	c.Check(f.Line, Equals, 200)
 	t, i, _ = e.Container(0)
 	c.Check(t, Equals, reflect.TypeOf(testStructContainingCustom{}))
@@ -1273,7 +1273,7 @@ func (s *muSuite) TestMarshalErrorCustom(c *C) {
 		value: testCustom{},
 		err: "cannot marshal argument 0 whilst processing element of type uint16: io: read/write on closed pipe\n\n" +
 			"=== BEGIN STACK ===\n" +
-			"... mu_test.testCustom location foo.go:150, argument 0\n" +
+			"... mu_test.testCustom location /foo.go:150, argument 0\n" +
 			"=== END STACK ===\n"})
 }
 
@@ -1437,13 +1437,13 @@ func (s *muSuite) TestPanicAcrossCustom(c *C) {
 		"=== BEGIN STACK ===\n"+
 		"... mu_test.testPanicCustom\n"+
 		"... mu_test.testStructContainingPanicCustom field A\n"+
-		"... mu_test.testPanicCustom2 location foo.go:550, argument 0\n"+
+		"... mu_test.testPanicCustom2 location /foo.go:550, argument 0\n"+
 		"=== END STACK ===\n")
 	c.Check(func() { UnmarshalFromBytes(nil, &a) }, PanicMatches, "some error\n\n"+
 		"=== BEGIN STACK ===\n"+
 		"... mu_test.testPanicCustom\n"+
 		"... mu_test.testStructContainingPanicCustom field A\n"+
-		"... mu_test.testPanicCustom2 location foo.go:600, argument 0\n"+
+		"... mu_test.testPanicCustom2 location /foo.go:600, argument 0\n"+
 		"=== END STACK ===\n")
 }
 
@@ -1468,7 +1468,7 @@ func (s *muSuite) TestDetectRecursion3(c *C) {
 	a := new(testRecursiveStruct4)
 	c.Check(func() { MarshalToBytes(a) }, PanicMatches, "infinite recursion detected when processing type mu_test.testRecursiveStruct4\n\n"+
 		"=== BEGIN STACK ===\n"+
-		"... mu_test.testRecursiveCustom location foo.go:750, argument 0\n"+
+		"... mu_test.testRecursiveCustom location /foo.go:750, argument 0\n"+
 		"... mu_test.testRecursiveStruct4 field A\n"+
 		"=== END STACK ===\n")
 }
