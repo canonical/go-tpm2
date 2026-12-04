@@ -251,13 +251,13 @@ type testCustom struct {
 func (t testCustom) Marshal(w io.Writer) error {
 	var a [2]byte
 	binary.LittleEndian.PutUint16(a[:], t.A)
-//line foo.go:150
+//line /foo.go:150
 	_, err := MarshalToWriter(w, binary.BigEndian.Uint16(a[:]), t.B)
 	return err
 }
 
 func (t *testCustom) Unmarshal(r io.Reader) error {
-//line foo.go:200
+//line /foo.go:200
 	_, err := UnmarshalFromReader(r, &t.A, &t.B)
 	var a [2]byte
 	binary.BigEndian.PutUint16(a[:], t.A)
@@ -273,13 +273,13 @@ type testCustom2 struct {
 func (t *testCustom2) Marshal(w io.Writer) error {
 	var a [2]byte
 	binary.LittleEndian.PutUint16(a[:], t.A)
-//line foo.go:350
+//line /foo.go:350
 	_, err := MarshalToWriter(w, binary.BigEndian.Uint16(a[:]), t.B)
 	return err
 }
 
 func (t *testCustom2) Unmarshal(r io.Reader) error {
-//line foo.go:400
+//line /foo.go:400
 	_, err := UnmarshalFromReader(r, &t.A, &t.B)
 	var a [2]byte
 	binary.BigEndian.PutUint16(a[:], t.A)
@@ -302,25 +302,25 @@ type testPanicCustom2 struct {
 }
 
 func (t testPanicCustom2) Marshal(w io.Writer) error {
-//line foo.go:550
+//line /foo.go:550
 	_, err := MarshalToWriter(w, t.A)
 	return err
 }
 
 func (t *testPanicCustom2) Unmarshal(r io.Reader) error {
-//line foo.go:600
+//line /foo.go:600
 	_, err := UnmarshalFromReader(r, &t.A)
 	return err
 }
 
 func (c testRecursiveCustom) Marshal(w io.Writer) error {
-//line foo.go:750
+//line /foo.go:750
 	_, err := MarshalToWriter(w, c.A)
 	return err
 }
 
 func (c *testRecursiveCustom) Unmarshal(r io.Reader) error {
-//line foo.go:800
+//line /foo.go:800
 	_, err := UnmarshalFromReader(r, &c.A)
 	return err
 }
