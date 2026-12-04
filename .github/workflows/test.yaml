@@ -8,31 +8,24 @@ jobs:
   tests:
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         goversion:
-          - 1.18
-          # TODO: enable stable, right now tests fails there, see
-          # https://github.com/snapcore/secboot/pull/259
-          # - stable
+          - '1.18'
+          - '1.23'
+          - 'stable'
     steps:
+    - name: Checkout code
+      uses: actions/checkout@v7
     - name: Set up Go
-      uses: actions/setup-go@v4
+      uses: actions/setup-go@v7
       with:
         go-version: ${{ matrix.goversion }}
+        cache-dependency-path: go.sum
     - name: Install dependencies
       run: |
           sudo snap install core
           sudo snap install tpm2-simulator
-    - name: Checkout code
-      uses: actions/checkout@v3
-    - name: Cache Go dependencies
-      id: cache-go-modules
-      uses: actions/cache@v4
-      with:
-        path: ~/go/pkg/mod
-        key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-        restore-keys: |
-          ${{ runner.os }}-go-
     - name: Build
       run: go build -v -mod=readonly ./...
     - name: Test
